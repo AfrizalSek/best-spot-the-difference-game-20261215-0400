@@ -52,8 +52,8 @@ const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 
 const shots = [
   ['cover', '1-cover.jpg'],
-  ['level2', '2-pelabuhan.jpg'],
-  ['level3', '3-pos.jpg'],
+  ['level4', '2-kebun-teh.jpg'],
+  ['level6', '3-pasar-apung.jpg'],
   ['win', '4-menang.jpg'],
 ];
 

@@ -1,5 +1,6 @@
-// Pengendali utama PASAR MALAM NUSANTARA: boot, masukan sentuh/mouse/keyboard,
-// HUD, timer, petunjuk, dan mode tangkapan layar (?shot=cover/level2/level3/win).
+// Pengendali utama PASAR MALAM NUSANTARA (v3): boot, masukan sentuh/mouse/
+// keyboard, HUD, timer, petunjuk, kaca pembesar 2x, peta progres 6 level,
+// dan mode tangkapan layar (?shot=cover/level4/level6/win).
 
 import { LEVELS, getLevel, PANEL_WIDTH, PANEL_HEIGHT } from './levels.js';
 import {
@@ -24,15 +25,24 @@ const menuOverlay = document.getElementById('menuOverlay');
 const winOverlay = document.getElementById('winOverlay');
 const winStarsEl = document.getElementById('winStars');
 const winStatsEl = document.getElementById('winStats');
+const winMapEl = document.getElementById('winMap');
 const nextButton = document.getElementById('nextButton');
+const lensButton = document.getElementById('lensButton');
 const toastEl = document.getElementById('toast');
 const levelPickEl = document.getElementById('levelPick');
 
+const ALL_INDICES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 const SHOT_PRESETS = {
-  cover: { level: 0, found: [0, 2, 5], elapsed: 47, mistakes: 1, hints: 0 },
-  level2: { level: 1, found: [0, 2], elapsed: 65, mistakes: 0, hints: 0 },
-  level3: { level: 2, found: [0, 2, 4, 6], elapsed: 92, mistakes: 2, hints: 0 },
-  win: { level: 0, found: [0, 1, 2, 3, 4, 5, 6], elapsed: 83, mistakes: 1, hints: 0 },
+  cover: {
+    level: 0, found: [0, 2, 5], elapsed: 47, mistakes: 1, hints: 0,
+    lens: { x: 150, y: 205, panel: 0 },
+  },
+  level4: { level: 3, found: [0, 4, 7], elapsed: 88, mistakes: 1, hints: 0 },
+  level6: { level: 5, found: [1, 6, 9], elapsed: 104, mistakes: 2, hints: 0 },
+  win: {
+    level: 5, found: ALL_INDICES, elapsed: 96, mistakes: 1, hints: 0,
+    progress: [3, 2, 3, 2, 3, 3],
+  },
 };
 
 const params = new URLSearchParams(window.location.search);
@@ -50,6 +60,12 @@ let hintIndex = -1;
 let hintUntil = 0;
 let toastTimer = 0;
 let lastFrameMs = performance.now();
+// Kaca pembesar: mengikuti pointer (sentuh/mouse) atau bidik keyboard.
+let lensOn = false;
+let lensPos = { x: PANEL_WIDTH / 2, y: PANEL_HEIGHT / 2 };
+let lensPanel = 0;
+// Bintang terbaik per level untuk peta progres (6 level).
+const progressStars = [0, 0, 0, 0, 0, 0];
 
 function currentLevel() {
   return getLevel(state.levelIndex);
@@ -76,9 +92,36 @@ function updateHud() {
   missEl.textContent = String(state.mistakes);
 }
 
+function starText(stars) {
+  return '★★★'.slice(0, stars) + '☆☆☆'.slice(0, 3 - stars);
+}
+
 function markLevelPick() {
   for (const btn of levelPickEl.querySelectorAll('button')) {
-    btn.classList.toggle('selected', Number(btn.dataset.level) === selectedLevel);
+    const i = Number(btn.dataset.level);
+    btn.classList.toggle('selected', i === selectedLevel);
+    const stars = progressStars[i] || 0;
+    btn.textContent = `${i + 1} · ${LEVELS[i].name}` + (stars > 0 ? ` ${'★'.repeat(stars)}` : '');
+  }
+}
+
+function buildWinMap() {
+  winMapEl.textContent = '';
+  LEVELS.forEach((level, i) => {
+    const chip = document.createElement('div');
+    chip.className = 'map-chip' + (i === state.levelIndex ? ' current' : '');
+    const stars = progressStars[i] || 0;
+    chip.textContent = `${i + 1} · ${level.name} ${starText(stars)}`;
+    winMapEl.appendChild(chip);
+  });
+}
+
+function setLens(on, announce) {
+  lensOn = on;
+  lensButton.classList.toggle('on', lensOn);
+  lensButton.textContent = lensOn ? 'KACA: NYALA' : 'KACA';
+  if (announce) {
+    showToast(lensOn ? 'Kaca pembesar 2x nyala — gerakkan di atas gambar!' : 'Kaca pembesar mati');
   }
 }
 
@@ -89,6 +132,8 @@ function startLevel(levelIndex) {
   hintUntil = 0;
   keyboardMode = false;
   crosshair = { x: PANEL_WIDTH / 2, y: PANEL_HEIGHT / 2 };
+  lensPos = { x: PANEL_WIDTH / 2, y: PANEL_HEIGHT / 2 };
+  lensPanel = 0;
   frozenTimer = false;
   playing = true;
   menuOverlay.classList.add('hidden');
@@ -106,8 +151,25 @@ function applyShotPreset(name) {
   state.mistakes = preset.mistakes;
   state.hintsUsed = preset.hints;
   state.finished = preset.found.length >= currentLevel().differences.length;
+  if (preset.progress) {
+    preset.progress.forEach((s, i) => { progressStars[i] = s; });
+  }
+  if (state.finished) {
+    progressStars[state.levelIndex] = Math.max(
+      progressStars[state.levelIndex] || 0,
+      starsForResult(currentLevel(), state),
+    );
+  }
   frozenTimer = true;
   playing = !state.finished;
+  if (preset.lens) {
+    lensPos = { x: preset.lens.x, y: preset.lens.y };
+    lensPanel = preset.lens.panel;
+    activePanel = preset.lens.panel;
+    setLens(true, false);
+  } else {
+    setLens(false, false);
+  }
   menuOverlay.classList.add('hidden');
   if (state.finished) showWinOverlay();
   else winOverlay.classList.add('hidden');
@@ -118,10 +180,11 @@ function applyShotPreset(name) {
 function showWinOverlay() {
   const level = currentLevel();
   const stars = starsForResult(level, state);
-  winStarsEl.textContent = '★★★'.slice(0, stars) + '☆☆☆'.slice(0, 3 - stars);
+  winStarsEl.textContent = starText(stars);
   winStatsEl.textContent =
     `Waktu ${formatTime(state.elapsedSeconds)} · Salah ${state.mistakes} · Skor ${computeScore(level, state)}`;
   nextButton.style.display = state.levelIndex < LEVELS.length - 1 ? '' : 'none';
+  buildWinMap();
   winOverlay.classList.remove('hidden');
 }
 
@@ -146,6 +209,11 @@ function handleTap(panelIndex, x, y) {
     if (sisa > 0) showToast(`Ketemu: ${label}! Sisa ${sisa}`);
     if (state.finished) {
       playing = false;
+      progressStars[state.levelIndex] = Math.max(
+        progressStars[state.levelIndex] || 0,
+        starsForResult(level, state),
+      );
+      markLevelPick();
       playWinFanfare();
       window.setTimeout(showWinOverlay, 500);
     }
@@ -172,7 +240,19 @@ function bindPanel(canvas, panelIndex) {
     event.preventDefault();
     keyboardMode = false;
     const p = canvasPoint(canvas, event.clientX, event.clientY);
+    lensPos = p;
+    lensPanel = panelIndex;
     handleTap(panelIndex, p.x, p.y);
+  });
+  canvas.addEventListener('pointermove', (event) => {
+    if (!lensOn) return;
+    const p = canvasPoint(canvas, event.clientX, event.clientY);
+    lensPos = p;
+    lensPanel = panelIndex;
+    if (activePanel !== panelIndex) {
+      activePanel = panelIndex;
+      updateActiveFrame();
+    }
   });
 }
 
@@ -197,6 +277,7 @@ function openMenu() {
   markLevelPick();
 }
 
+lensButton.addEventListener('click', () => setLens(!lensOn, true));
 document.getElementById('hintButton').addEventListener('click', requestHint);
 document.getElementById('restartButton').addEventListener('click', () => startLevel(state.levelIndex));
 document.getElementById('menuButton').addEventListener('click', openMenu);
@@ -219,6 +300,7 @@ window.addEventListener('keydown', (event) => {
     event.preventDefault();
     activePanel = activePanel === 0 ? 1 : 0;
     keyboardMode = true;
+    lensPanel = activePanel;
     updateActiveFrame();
     return;
   }
@@ -232,6 +314,8 @@ window.addEventListener('keydown', (event) => {
     if (key === 'ArrowDown') crosshair.y += step;
     crosshair.x = Math.max(8, Math.min(PANEL_WIDTH - 8, crosshair.x));
     crosshair.y = Math.max(8, Math.min(PANEL_HEIGHT - 8, crosshair.y));
+    lensPos = { x: crosshair.x, y: crosshair.y };
+    lensPanel = activePanel;
     return;
   }
   if (key === 'Enter' || key === ' ') {
@@ -243,11 +327,10 @@ window.addEventListener('keydown', (event) => {
   }
   const lower = key.toLowerCase();
   if (lower === 'h') requestHint();
+  else if (lower === 'z') setLens(!lensOn, true);
   else if (lower === 'r') startLevel(state.levelIndex);
   else if (lower === 'm') openMenu();
-  else if (key === '1') startLevel(0);
-  else if (key === '2') startLevel(1);
-  else if (key === '3') startLevel(2);
+  else if (key >= '1' && key <= '6') startLevel(Number(key) - 1);
 });
 
 function frame(nowMs) {
@@ -264,6 +347,12 @@ function frame(nowMs) {
     showCrosshair: keyboardMode && playing,
     activePanel,
     crosshair,
+    lens: {
+      on: lensOn && playing && !state.finished,
+      x: lensPos.x,
+      y: lensPos.y,
+      panel: lensPanel,
+    },
   });
   if (!window.__siap) window.__siap = true;
   window.requestAnimationFrame(frame);

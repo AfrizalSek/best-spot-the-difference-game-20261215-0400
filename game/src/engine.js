@@ -90,9 +90,10 @@ export function computeScore(level, state) {
 export function starsForResult(level, state) {
   if (!isLevelComplete(level, state)) return 0;
   const score = computeScore(level, state);
-  if (state.mistakes === 0 && state.hintsUsed === 0 && state.elapsedSeconds <= 120) return 3;
-  if (score >= 1100) return 3;
-  if (score >= 750) return 2;
+  // Ambang disesuaikan untuk 10 perbedaan per level (skor maks ±2000).
+  if (state.mistakes === 0 && state.hintsUsed === 0 && state.elapsedSeconds <= 180) return 3;
+  if (score >= 1650) return 3;
+  if (score >= 1150) return 2;
   return 1;
 }
 

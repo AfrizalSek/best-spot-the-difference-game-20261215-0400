@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pasar Malam Nusantara — Cari 7 Perbedaan</title>
+<title>Pasar Malam Nusantara — Cari 10 Perbedaan</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
@@ -20,11 +20,11 @@
   header.banner {
     width: 100%;
     text-align: center;
-    padding: 8px 10px 4px;
+    padding: 5px 10px 2px;
     background: linear-gradient(180deg, #241a5e, #171233);
   }
   header.banner h1 {
-    font-size: 34px;
+    font-size: 27px;
     font-weight: 900;
     letter-spacing: 2px;
     color: #ffd54f;
@@ -33,15 +33,15 @@
   }
   header.banner .sub-banner {
     display: inline-block;
-    margin-top: 4px;
-    font-size: 19px;
+    margin-top: 2px;
+    font-size: 16px;
     font-weight: 900;
     letter-spacing: 3px;
     color: #ffffff;
     background: #c62828;
     border: 2px solid #ffd54f;
     border-radius: 999px;
-    padding: 3px 18px;
+    padding: 2px 16px;
   }
   .hud {
     width: 100%;
@@ -50,22 +50,22 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    padding: 8px 14px;
+    padding: 5px 12px;
     flex-wrap: wrap;
   }
   .hud .level-name {
-    font-size: 21px;
+    font-size: 20px;
     font-weight: 900;
     color: #ffffff;
     min-width: 190px;
   }
-  .hud .level-name small { display: block; font-size: 12px; font-weight: 700; color: #b9b3e8; letter-spacing: 1px; }
+  .hud .level-name small { display: block; font-size: 11px; font-weight: 700; color: #b9b3e8; letter-spacing: 1px; }
   .sisa-box {
     background: #ffd91a;
     color: #1b1230;
     border: 3px solid #ffffff;
     border-radius: 14px;
-    padding: 2px 22px;
+    padding: 1px 22px;
     font-size: 46px;
     font-weight: 900;
     letter-spacing: 1px;
@@ -74,9 +74,9 @@
     white-space: nowrap;
   }
   .hud .stats { display: flex; gap: 14px; align-items: center; }
-  .hud .stat { text-align: center; min-width: 74px; }
+  .hud .stat { text-align: center; min-width: 70px; }
   .hud .stat .label { font-size: 11px; font-weight: 700; letter-spacing: 1px; color: #b9b3e8; }
-  .hud .stat .value { font-size: 26px; font-weight: 900; color: #ffffff; }
+  .hud .stat .value { font-size: 23px; font-weight: 900; color: #ffffff; }
   .hud .buttons { display: flex; gap: 8px; }
   button {
     font-family: inherit;
@@ -84,8 +84,8 @@
     cursor: pointer;
     border: 2px solid #ffffff;
     border-radius: 10px;
-    padding: 9px 16px;
-    font-size: 15px;
+    padding: 8px 14px;
+    font-size: 14px;
     color: #ffffff;
     background: #3d348b;
   }
@@ -93,24 +93,26 @@
   button.primary { background: #1fae4a; font-size: 19px; padding: 12px 30px; }
   button.primary:hover { background: #27c95a; }
   button.warn { background: #b8860b; }
+  button.lens { background: #00695c; }
+  button.lens.on { background: #1fae4a; box-shadow: 0 0 0 2px #7dff9e, 0 0 14px rgba(57,255,106,0.55); }
   .stage {
     position: relative;
     width: 100%;
     max-width: 1280px;
-    padding: 2px 10px 6px;
+    padding: 0 8px 4px;
   }
   .panels {
     display: flex;
-    gap: 12px;
+    gap: 10px;
     justify-content: center;
   }
-  .panel-wrap { flex: 1 1 0; max-width: 620px; text-align: center; }
+  .panel-wrap { flex: 1 1 0; max-width: 628px; text-align: center; }
   .panel-label {
-    font-size: 17px;
+    font-size: 14px;
     font-weight: 900;
     letter-spacing: 3px;
     color: #ffd54f;
-    padding: 3px 0 5px;
+    padding: 1px 0 3px;
   }
   .panel-frame {
     border: 4px solid #ffd54f;
@@ -133,7 +135,7 @@
     font-size: 14px;
     font-weight: 700;
     color: #cfc9f5;
-    padding: 5px 10px 8px;
+    padding: 3px 10px 6px;
   }
   .overlay {
     position: absolute;
@@ -150,8 +152,8 @@
     background: #241a5e;
     border: 3px solid #ffd54f;
     border-radius: 18px;
-    padding: 22px 28px;
-    max-width: 560px;
+    padding: 20px 26px;
+    max-width: 600px;
     width: 100%;
     text-align: center;
     box-shadow: 0 10px 40px rgba(0,0,0,0.7);
@@ -159,9 +161,27 @@
   .card h2 { font-size: 30px; font-weight: 900; color: #ffd54f; margin-bottom: 8px; }
   .card p { font-size: 16px; line-height: 1.45; color: #e8e4ff; margin-bottom: 12px; }
   .card .stars { font-size: 46px; letter-spacing: 6px; color: #ffd91a; margin: 4px 0 8px; }
-  .card .win-stats { font-size: 19px; font-weight: 800; line-height: 1.6; color: #ffffff; margin-bottom: 14px; }
+  .card .win-stats { font-size: 19px; font-weight: 800; line-height: 1.6; color: #ffffff; margin-bottom: 12px; }
   .level-pick { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 10px 0 14px; }
   .level-pick button.selected { background: #1fae4a; }
+  .win-map {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+    margin: 0 0 14px;
+  }
+  .map-chip {
+    background: #171233;
+    border: 2px solid #4f45b8;
+    border-radius: 10px;
+    padding: 6px 8px;
+    font-size: 14px;
+    font-weight: 800;
+    color: #e8e4ff;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .map-chip.current { border-color: #ffd54f; color: #ffd54f; }
   .card .row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
   .toast {
     position: absolute;
@@ -184,17 +204,18 @@
   .toast.show { opacity: 1; }
   @media (max-width: 760px), (orientation: portrait) and (max-width: 900px) {
     .panels { flex-direction: column; align-items: center; }
-    .panel-wrap { width: 100%; max-width: 620px; }
-    header.banner h1 { font-size: 25px; }
+    .panel-wrap { width: 100%; max-width: 628px; }
+    header.banner h1 { font-size: 22px; }
     .sisa-box { font-size: 34px; }
     .hud { justify-content: center; }
+    .win-map { grid-template-columns: 1fr; }
   }
 </style>
 </head>
 <body>
   <header class="banner">
     <h1>PASAR MALAM NUSANTARA</h1>
-    <div class="sub-banner">7 PERBEDAAN · 3 LEVEL</div>
+    <div class="sub-banner">10 PERBEDAAN · 6 LEVEL</div>
   </header>
 
   <div class="hud">
@@ -202,13 +223,14 @@
       <small>LEVEL</small>
       <span id="levelName">Pasar Malam</span>
     </div>
-    <div class="sisa-box" id="sisaBox">SISA 7</div>
+    <div class="sisa-box" id="sisaBox">SISA 10</div>
     <div class="stats">
       <div class="stat"><div class="label">WAKTU</div><div class="value" id="timerValue">0:00</div></div>
       <div class="stat"><div class="label">SKOR</div><div class="value" id="scoreValue">1000</div></div>
       <div class="stat"><div class="label">SALAH</div><div class="value" id="missValue">0</div></div>
     </div>
     <div class="buttons">
+      <button id="lensButton" class="lens" type="button">KACA</button>
       <button id="hintButton" class="warn" type="button">PETUNJUK</button>
       <button id="restartButton" type="button">ULANG</button>
       <button id="menuButton" type="button">MENU</button>
@@ -233,15 +255,18 @@
 
     <div class="overlay" id="menuOverlay">
       <div class="card">
-        <h2>Cari 7 Perbedaan!</h2>
-        <p>Gambar A dan Gambar B terlihat sama, tapi ada <b>7 perbedaan besar</b>. Ketuk tempat yang berbeda di gambar mana pun. Salah ketuk menambah waktu 5 detik. Temukan semuanya secepat mungkin!</p>
+        <h2>Cari 10 Perbedaan!</h2>
+        <p>Gambar A dan Gambar B terlihat sama, tapi ada <b>10 perbedaan besar</b> di tiap level — total <b>60 perbedaan</b> dalam 6 level. Ketuk tempat yang berbeda di gambar mana pun. Pakai <b>KACA</b> untuk memperbesar 2x. Salah ketuk menambah waktu 5 detik!</p>
         <div class="level-pick" id="levelPick">
           <button type="button" data-level="0" class="selected">1 · Pasar Malam</button>
           <button type="button" data-level="1">2 · Pelabuhan Senja</button>
           <button type="button" data-level="2">3 · Pos Jalan Raya</button>
+          <button type="button" data-level="3">4 · Kebun Teh Pagi</button>
+          <button type="button" data-level="4">5 · Stasiun Kereta Senja</button>
+          <button type="button" data-level="5">6 · Pasar Apung Pagi</button>
         </div>
         <button class="primary" id="startButton" type="button">MULAI</button>
-        <p style="margin-top:12px; font-size:13px;">Keyboard: panah = gerak bidik · Enter = tandai · Tab = ganti gambar · H = petunjuk · R = ulang</p>
+        <p style="margin-top:12px; font-size:13px;">Keyboard: panah = gerak bidik · Enter = tandai · Tab = ganti gambar · Z = kaca · H = petunjuk · 1–6 = level · R = ulang</p>
       </div>
     </div>
 
@@ -250,6 +275,7 @@
         <h2>Hebat! Semua Ketemu!</h2>
         <div class="stars" id="winStars">★★★</div>
         <div class="win-stats" id="winStats">Waktu 0:00 · Salah 0 · Skor 0</div>
+        <div class="win-map" id="winMap"></div>
         <div class="row">
           <button class="primary" id="nextButton" type="button">LEVEL BERIKUTNYA</button>
           <button id="againButton" type="button">MAIN LAGI</button>
@@ -261,7 +287,7 @@
     <div class="toast" id="toast"></div>
   </div>
 
-  <div class="hint-line">Ketuk perbedaan di Gambar A atau Gambar B · Petunjuk menandai satu perbedaan (−50 poin)</div>
+  <div class="hint-line">Ketuk perbedaan di Gambar A atau Gambar B · KACA memperbesar 2x · Petunjuk menandai satu perbedaan (−50 poin)</div>
 
   <script type="module" src="src/main.js"></script>
 </body>
